@@ -876,7 +876,7 @@ function step(dt){
   const onGround=st.p.y<=.121;
   if(!st.armed&&onGround){st.w.set(0,0,0)}
   else if(cfg.mode==='acro'){
-    const k=1-Math.exp(-dt/.03);
+    const k=1-Math.exp(-dt/.05);
     st.w.x+=(-rate(P)-st.w.x)*k;st.w.y+=(-rate(Y)-st.w.y)*k;st.w.z+=(-rate(R)-st.w.z)*k;
   }else{
     st.psi-=rate(Y)*.7*dt;
@@ -1011,17 +1011,17 @@ function drawSticks(){
 }
 
 // ---------- Son ----------
-let ac,osc,osc2,gain,wGain,noiseB;
+let ac,mot=[],lp,airF,aGain,gain,wGain,noiseB;
 function initAudio(){
   try{
     try{navigator.audioSession.type='playback'}catch(_){}ac=new (window.AudioContext||window.webkitAudioContext)();
-    osc=ac.createOscillator();osc.type='sawtooth';osc2=ac.createOscillator();osc2.type='square';
-    const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=3200;
+    const pw=ac.createPeriodicWave(new Float32Array(6),new Float32Array([0,1,.42,.2,.07,.03]));mot=[1,1.013,.988,1.027].map(k=>{const o=ac.createOscillator();o.setPeriodicWave(pw);o.k=k;return o});
+    const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=600;f.Q.value=.3;lp=f;
     gain=ac.createGain();gain.gain.value=0;
-    osc.connect(f);osc2.connect(f);f.connect(gain);gain.connect(ac.destination);osc.start();osc2.start();
+    mot.forEach(o=>{o.connect(f);o.start()});f.connect(gain);gain.connect(ac.destination);aGain=ac.createGain();aGain.gain.value=0;
     noiseB=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const nd=noiseB.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
     const ns=ac.createBufferSource();ns.buffer=noiseB;ns.loop=true;const nf=ac.createBiquadFilter();nf.type='bandpass';nf.frequency.value=700;nf.Q.value=.5;
-    wGain=ac.createGain();wGain.gain.value=0;ns.connect(nf);nf.connect(wGain);wGain.connect(ac.destination);ns.start();
+    wGain=ac.createGain();wGain.gain.value=0;ns.connect(nf);nf.connect(wGain);wGain.connect(ac.destination);airF=ac.createBiquadFilter();airF.type='bandpass';airF.frequency.value=900;airF.Q.value=.7;ns.connect(airF);airF.connect(aGain);aGain.connect(ac.destination);ns.start();
   }catch(_){ac=null}
 }
 function beep(){
@@ -1051,7 +1051,7 @@ function drawFx(){
   if(!show)return;
   const w=fxc.width,h=fxc.height;fctx.clearRect(0,0,w,h);
   const dist=Math.hypot(st.p.x-PAD.x,st.p.z-PAD.z);
-  let n=.05+Math.max(0,(dist-200)/350)*.55+(st.volt/4<3.4?.06:0)+(st.p.y<.6&&dist>40?.12:0);
+  let n=.012+Math.max(0,(dist-200)/350)*.55+(st.volt/4<3.4?.06:0)+(st.p.y<.6&&dist>40?.12:0);
   if(st.crashed>0)n=.35;
   n=Math.min(.75,n);
   fctx.globalAlpha=n;
@@ -1176,10 +1176,10 @@ function frame(now){
   arrow.position.set(g.x,g.y+3+Math.sin(now/300)*.3,g.z);arrow.rotation.y+=dt*2;
   if(ac&&gain){
     const on=cfg.snd&&running&&!paused&&st.armed;
-    gain.gain.setTargetAtTime(on?.06+st.motor*.12:0,ac.currentTime,.05);
-    wGain.gain.setTargetAtTime(cfg.snd&&running&&!paused?Math.min(.16,st.v.length()*.005):0,ac.currentTime,.1);
-    osc.frequency.setTargetAtTime(170+st.motor*560,ac.currentTime,.03);
-    osc2.frequency.setTargetAtTime(173+st.motor*568,ac.currentTime,.03);
+    gain.gain.setTargetAtTime(on?.014+st.motor*.03:0,ac.currentTime,.08);
+    wGain.gain.setTargetAtTime(cfg.snd&&running&&!paused?Math.min(.09,st.v.length()*.003):0,ac.currentTime,.1);
+    mot.forEach((o,i)=>o.frequency.setTargetAtTime((95+st.motor*330)*o.k*(1+.005*Math.sin(now*.0011*(i+2)+i)+.05*((i%2?1:-1)*stick.roll+(i>1?1:-1)*stick.pitch)),ac.currentTime,.07));lp.frequency.setTargetAtTime(450+st.motor*1500,ac.currentTime,.08);
+    aGain.gain.setTargetAtTime(on?.015+st.motor*.1:0,ac.currentTime,.1);airF.frequency.setTargetAtTime(600+st.motor*1600,ac.currentTime,.1);
   }
   if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0}
   if(splitT>0){splitT-=dt;if(splitT<=0)$('split').style.opacity=0}
