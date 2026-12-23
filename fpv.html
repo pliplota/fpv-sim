@@ -886,9 +886,9 @@ function step(dt){
   // propwash : descente dans son propre flux d'air
   const vUp=st.v.dot(tmpU);
   st.wash=st.armed&&vUp<-2.5?Math.min(1,(-vUp-2.5)/7)*(1-st.motor*.5)*(cfg.mode==='facile'?.25:1):0;
-  if(st.wash>0){const n=st.wash*55;st.w.x+=(Math.random()-.5)*n*dt*60;st.w.z+=(Math.random()-.5)*n*dt*60}
+  if(st.wash>0){const n=st.wash*8*dt;st.w.x+=n*Math.sin(wind.t*17);st.w.z+=n*Math.sin(wind.t*13+1)}
   // turbulence de vent
-  if(gk>0&&st.armed&&!onGround){st.w.x+=(Math.random()-.5)*gk*.25;st.w.z+=(Math.random()-.5)*gk*.25}
+  if(gk>0&&st.armed&&!onGround){st.w.x+=gk*.8*dt*Math.sin(wind.t*2.1);st.w.z+=gk*.8*dt*Math.sin(wind.t*1.7+2)}
   rotate(dt);
   // poussée ∝ régime², tension batterie, effet de sol
   const h=st.p.y;
@@ -952,7 +952,7 @@ function crash(ground){
 
 // ---------- Entrées tactiles ----------
 const pad=$('pad'),pctx=pad.getContext('2d');
-const touches=new Map();let rot=false,wasRot=false;
+for(const n of ['pointerup','touchend'])addEventListener(n,()=>{if(ac&&cfg.snd&&ac.state!=='running')ac.resume().catch(()=>{})},true);const touches=new Map();let rot=false,wasRot=false;
 const PX=e=>rot?e.clientY:e.clientX,PY=e=>rot?innerWidth-e.clientX:e.clientY;// doigt -> repère du jeu
 let W=1,H=1,R=60;
 const cl=x=>Math.max(-1,Math.min(1,x));
@@ -1014,9 +1014,9 @@ function drawSticks(){
 let ac,osc,osc2,gain,wGain,noiseB;
 function initAudio(){
   try{
-    ac=new (window.AudioContext||window.webkitAudioContext)();
+    try{navigator.audioSession.type='playback'}catch(_){}ac=new (window.AudioContext||window.webkitAudioContext)();
     osc=ac.createOscillator();osc.type='sawtooth';osc2=ac.createOscillator();osc2.type='square';
-    const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=1400;
+    const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=3200;
     gain=ac.createGain();gain.gain.value=0;
     osc.connect(f);osc2.connect(f);f.connect(gain);gain.connect(ac.destination);osc.start();osc2.start();
     noiseB=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const nd=noiseB.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
@@ -1139,7 +1139,7 @@ function frame(now){
     tiltQ.setFromAxisAngle(AX,(cfg.mode==='facile'?Math.min(cfg.tilt,6):cfg.tilt)*D2R);
     cam.position.copy(st.p).add(camOff.set(0,.04,-.08).applyQuaternion(st.q));
     cam.quaternion.copy(st.q).multiply(tiltQ);
-    const sh=(st.armed?.0015+st.motor*.004:0)+st.wash*.02;
+    const sh=0;
     if(sh>0)cam.quaternion.multiply(dq.setFromEuler(eu.set((Math.random()-.5)*sh,(Math.random()-.5)*sh,(Math.random()-.5)*sh*.5)));
   }else{
     quad.visible=true;quad.position.copy(st.p);quad.quaternion.copy(st.q);
@@ -1176,10 +1176,10 @@ function frame(now){
   arrow.position.set(g.x,g.y+3+Math.sin(now/300)*.3,g.z);arrow.rotation.y+=dt*2;
   if(ac&&gain){
     const on=cfg.snd&&running&&!paused&&st.armed;
-    gain.gain.setTargetAtTime(on?.04+st.motor*.08:0,ac.currentTime,.05);
+    gain.gain.setTargetAtTime(on?.06+st.motor*.12:0,ac.currentTime,.05);
     wGain.gain.setTargetAtTime(cfg.snd&&running&&!paused?Math.min(.16,st.v.length()*.005):0,ac.currentTime,.1);
-    osc.frequency.setTargetAtTime(80+st.motor*300+st.wash*40*Math.random(),ac.currentTime,.02);
-    osc2.frequency.setTargetAtTime(82+st.motor*304,ac.currentTime,.02);
+    osc.frequency.setTargetAtTime(170+st.motor*560,ac.currentTime,.03);
+    osc2.frequency.setTargetAtTime(173+st.motor*568,ac.currentTime,.03);
   }
   if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0}
   if(splitT>0){splitT-=dt;if(splitT<=0)$('split').style.opacity=0}
@@ -1251,7 +1251,7 @@ function start(d){
   if(!saved){try{saved=JSON.parse(localStorage.getItem('fpvsim3')||'null')}catch(_){}}
   if(!saved){try{const o=JSON.parse(localStorage.getItem('fpvsim2')||'null');if(o)saved={bests:o.bests}}catch(_){}}
   try{hi=JSON.parse(localStorage.getItem('fpvsim3')||'null')?.hi||0}catch(_){}
-  if(saved){Object.assign(cfg,saved.cfg||{});if(saved.bests)bests=saved.bests}
+  if(saved){Object.assign(cfg,saved.cfg||{});if(saved.bests)bests=saved.bests}if(!cfg.sv){cfg.sv=1;cfg.snd=true}
   if(!saved||!saved.bests){try{const s=JSON.parse(localStorage.getItem('fpvsim3')||localStorage.getItem('fpvsim2')||'null');if(s&&s.bests)bests=s.bests}catch(_){}}
   buildTrack(cfg.track);
   const done=new Set();scene.traverse(o=>{if(o===sky||o===sunDisc||cloudMats.includes(o.material)||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(done.has(m))return;done.add(m);if(m.color&&!m.vertexColors)m.color.convertSRGBToLinear();if(m.emissive)m.emissive.convertSRGBToLinear();if(m.specular)m.specular.convertSRGBToLinear()})});
