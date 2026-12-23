@@ -21,7 +21,7 @@ html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font:16px/1.4 "C
 body{background-color:#8fbdec}
 canvas{display:block}
 #stage{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden}
-html.rot #stage{width:var(--vh);height:var(--vw);transform-origin:0 0;transform:translateX(var(--vw)) rotate(90deg);--st:env(safe-area-inset-right);--sr:env(safe-area-inset-bottom);--sb:env(safe-area-inset-left);--sl:env(safe-area-inset-top)}
+html.sa,html.sa body{height:var(--vh)}html.sa #stage{position:absolute}html.sa:not(.rot) #stage{height:var(--vh)}html.sa.rot #tl{margin-left:16px}html.rot #stage{width:var(--vh);height:var(--vw);transform-origin:0 0;transform:translateX(var(--vw)) rotate(90deg);--st:env(safe-area-inset-right);--sr:env(safe-area-inset-bottom);--sb:env(safe-area-inset-left);--sl:env(safe-area-inset-top)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -243,8 +243,7 @@ const clouds=new THREE.Group(),cloudMats=[];
     const puff=(X,Y,R,col,a)=>{const g=x.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(.55,`rgba(${col},${a*.6})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(X-R,Y-R,R*2,R*2)};
     const n=26,P=[];for(let i=0;i<n;i++){const t=(i+.5)/n,w=Math.sin(t*Math.PI);P.push([70+t*372,165-rnd()*w*85,24+w*38*(.5+rnd()*.6)])}
     P.forEach(([X,Y,R])=>puff(X,Y+12,R,'176,190,208',.5));P.forEach(([X,Y,R])=>puff(X,Y-6,R*.85,'255,255,255',.75));
-    const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
-    cloudMats.push(new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false,toneMapped:false,side:THREE.DoubleSide,alphaTest:.04}));
+    const d=x.getImageData(0,0,512,256).data,u=new Uint8Array(d.length);for(let i=0;i<d.length;i+=4){const a=d[i+3],w=a<90;u[i]=w?226:d[i];u[i+1]=w?231:d[i+1];u[i+2]=w?238:d[i+2];u[i+3]=a}const t=new THREE.DataTexture(u,512,256,THREE.RGBAFormat);t.flipY=true;t.magFilter=t.minFilter=THREE.LinearFilter;t.encoding=THREE.sRGBEncoding;t.needsUpdate=true;cloudMats.push(new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false,toneMapped:false,side:THREE.DoubleSide,alphaTest:.04}));
   }
   const pg=new THREE.PlaneGeometry(2,1);
   for(let i=0;i<26;i++){
@@ -1112,11 +1111,11 @@ function applyQ(){
   if(W>1)resize();
 }
 function resize(){
-  const vw=innerWidth,vh=innerHeight,de=document.documentElement,touch=matchMedia('(pointer:coarse)').matches;
+  const sa=!!navigator.standalone,vw=innerWidth,vh=sa?Math.max(innerHeight,innerWidth>innerHeight?screen.width:screen.height):innerHeight,de=document.documentElement,touch=matchMedia('(pointer:coarse)').matches;
   rot=touch&&vh>vw;W=rot?vh:vw;H=rot?vw:vh;
   de.style.setProperty('--vw',vw+'px');de.style.setProperty('--vh',vh+'px');
-  de.classList.toggle('rot',rot);de.classList.toggle('port',H>W);de.classList.toggle('short',W>H&&H<=520);
-  $('rot').textContent=rot?'Tiens ton iPhone en paysage, haut du téléphone à gauche.':touch&&!navigator.standalone?"Pour le plein écran : active le verrouillage de l'orientation en portrait.":'';
+  de.classList.toggle('sa',sa);if(sa)scrollTo(0,0);de.classList.toggle('rot',rot);de.classList.toggle('port',H>W);de.classList.toggle('short',W>H&&H<=520);
+  $('rot').textContent=sa&&rot?"Déverrouille la rotation et tourne ton iPhone : l'heure disparaît.":rot?'Tiens ton iPhone en paysage, haut du téléphone à gauche.':touch&&!navigator.standalone?"Pour le plein écran : active le verrouillage de l'orientation en portrait.":'';
   if(rot!==wasRot){wasRot=rot;for(const t of touches.values())if(t.side==='L')stick.yaw=stick.climb=0;else stick.pitch=stick.roll=0;touches.clear()}
   R=Math.max(40,Math.min(80,Math.min(W,H)*.15))*cfg.stk/100;
   renderer.setSize(W,H,false);fxc.width=Math.ceil(W/2);fxc.height=Math.ceil(H/2);
@@ -1124,7 +1123,7 @@ function resize(){
   setFov();
 }
 function setFov(){const a=W/H;cam.fov=Math.min(115,2*Math.atan(Math.tan(cfg.fov*D2R/2)/a)/D2R);cam.aspect=a;cam.updateProjectionMatrix()}
-addEventListener('resize',resize);
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,350));addEventListener('pageshow',()=>setTimeout(resize,350));
 const tiltQ=new Q(),camOff=new V(),fwd=new V(),ga=new V(),gb=new V(),gqa=new Q(),gqb=new Q();
 let last=performance.now(),running=false,paused=false;
 function frame(now){
