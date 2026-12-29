@@ -3691,7 +3691,7 @@ $('acts').insertAdjacentHTML('beforeend','<button id="aRad" hidden>Radio</button
 const pose9=(g,x,y)=>{if(g.position.x===x&&g.position.y===y)return;g.position.x=x;g.position.y=y;g.quaternion.setFromRotationMatrix(M1.lookAt(v1.set(0,y+.3,.35),g.position,UPV))},cache=(id,h)=>{const b=$(id);if(b.hidden!==h)b.hidden=h};const _d=drawExtra;drawExtra=function(dt){_d(dt);const v=cfg.veh,ici=running&&!GA.on&&!rep.on&&st.crashed<=0&&v!=='pied'&&v!=='chute'&&v!=='drone',pl=ici&&avion();
  if(RADIO.on&&running&&!ici&&st.crashed<=0&&!rep.on&&(v==='pied'||v==='chute'||v==='drone')){RADIO.on=0;coupe();etat=''}if(!pl&&PA.on)off(0);
  if(au){const q=HIS.etat().D||VOIX.on()?.14:.5;if(Math.abs(au.volume-q)>.01)au.volume+=(q-au.volume)*Math.min(1,dt*4)}
- cache('aRad',!ici);cache('aRn',!ici||!RADIO.on);cache('aPa',!pl);$('aRad').classList.toggle('on',!!RADIO.on);$('aPa').classList.toggle('on',!!PA.on);
+ cache('aRad',!ici);cache('aRn',!ici||!RADIO.on);cache('aPa',!pl);$('aRad').classList.toggle('on',!!RADIO.on);txt('aRad',RADIO.on?etat==='En direct'?'Éteindre '+ST[RADIO.i][0]:etat:'Radio');$('aPa').classList.toggle('on',!!PA.on);
  const vr=VR.on&&!VR.open;PR.g.visible=ici&&VR.on;PP.g.visible=pl&&VR.on;if(!VR.on||!ici)return;const l9=pl&&PL.cur===7?.085:0,x9=v==='auto'?.345:.3;pose9(PR.g,x9,(pl?-.5:-.37)+l9);if(pl)pose9(PP.g,x9,-.355+l9);if(vr&&!paused){touche(PR,dt);if(pl)touche(PP,dt)}
  let k=RADIO.on+etat+RADIO.i+(PR.p.on>0)+(PR.p.nx>0);if(k!==PR.k){PR.k=k;dRad()}if(pl){k=[PA.on,PA.suit,PA.cap,PA.alt,...PP.B.map(b=>PP.p[b.id]>0)]+'';if(k!==PP.k){PP.k=k;dPA()}}};RADIO.PR=PR;RADIO.PP=PP}
 
