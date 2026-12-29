@@ -3393,7 +3393,7 @@ const HC9=new THREE.Group(),RO9=new THREE.Group();{const W0=0xe9edf0,R0=0xd22f2f
 const VY={y:0,set:1,c:new V(),ok:0},hors=()=>VR.on&&!avion()&&!auto(),cach=new Map(),e9=new THREE.Euler(),y9=new Q(),f9=new V();let sn=0,oB={};
 const cacher=o=>{if(o){for(const c of ckp.children)if(!c.vrk&&!cach.has(c))cach.set(c,c.visible);cach.forEach((v,c)=>c.visible=false)}else if(cach.size){cach.forEach((v,c)=>c.visible=v);cach.clear();ckN=-1;VR.razC()}};
 const poseRig=()=>{rig.quaternion.copy(ckp.quaternion).multiply(y9.setFromAxisAngle(UPV,-VR.head.y));rig.position.copy(ckp.position).sub(f9.copy(VR.head.p).applyQuaternion(rig.quaternion));cam.position.copy(ckp.position);sky.position.copy(ckp.position)};
-const btn=()=>{const B={},ax={l:[0,0],r:[0,0]};try{for(const q of renderer.xr.getSession().inputSources){const g=q.gamepad,w=q.handedness==='left'?'l':q.handedness==='right'?'r':'';if(!g||!w)continue;const o=g.axes.length>3?2:0;ax[w]=[vdz(g.axes[o]||0),vdz(g.axes[o+1]||0)];g.buttons.forEach((b,i)=>B[w+i]=b.pressed)}}catch(_){}return [B,ax]},act9=()=>{for(const i of ['hTa','aBo','aAc','aAp','aX']){const b=$(i);if(b&&!b.hidden&&i!=='aX'){b.click();return true}}return false},yTete=()=>{try{const a=renderer.xr.getCamera(cam).cameras;if(a.length){const m=a[0].matrix.elements;return Math.atan2(m[8],m[10])-VR.head.y}}catch(_){}return 0};
+const btn=()=>{const B={},ax={l:[0,0],r:[0,0]};try{for(const q of renderer.xr.getSession().inputSources){const g=q.gamepad,w=q.handedness==='left'?'l':q.handedness==='right'?'r':'';if(!g||!w)continue;const o=g.axes.length>3?2:0;ax[w]=[vdz(g.axes[o]||0),vdz(g.axes[o+1]||0)];g.buttons.forEach((b,i)=>B[w+i]=b.pressed)}}catch(_){}return [B,ax]},act9=()=>{for(const i of ['hTa','aBo','aAc','aAp','aX']){const b=$(i);if(b&&!b.hidden&&i!=='aX'){b.click();return true}}return false},yTete=()=>{try{if(VR.vl)return Math.atan2(VR.vl[0],VR.vl[1])-VR.head.y}catch(_){}return 0};
 {const _v=vrInput;vrInput=function(dt){const [B,ax]=btn(),e=k=>B[k]&&!oB[k];const h=hors();_v(dt);if(HIS.etat().D||VR.open){oB=B;return}
  if(h){const v=cfg.veh;st.hold=false;stick.thr=0;if(v==='pied'){const t=yTete();FT.cy=VY.y+t;FT.man=9;stick.climb=-ax.l[1];stick.yaw=ax.l[0];stick.roll=stick.pitch=0;if(Math.abs(ax.r[0])>.6){if(!sn){sn=1;VY.y-=Math.sign(ax.r[0])*PI/6;VR.fade=Math.max(VR.fade,.45)}}else if(Math.abs(ax.r[0])<.3)sn=0;if(e('r4')||e('r0')&&!pres9()){if(!act9())SOR.go()}if(e('r5'))$('aJ').click()}
   else if(v==='chute'){stick.roll=ax.r[0]||ax.l[0];stick.pitch=-(ax.r[1]||ax.l[1]);stick.yaw=0;if(e('r4')||e('r5')||e('r0'))openCh()}
@@ -3540,10 +3540,10 @@ for(const H of HALL)ajoute(H.g,H.o.x,H.o.z+62,150,2.4);{const BX0=68,BZ0=189,b=s
 const AR=[coneA,coneB,crown,trunk],MA=new Map();let tri9=false;const prend=()=>{MA.clear();for(const o of AR)MA.set(o,{n:o.count,m:o.instanceMatrix.array.slice(0,o.count*16),c:o.instanceColor?o.instanceColor.array.slice(0,o.count*3):null})},rend=()=>{if(!tri9)return;tri9=false;for(const [o,s] of MA){o.instanceMatrix.array.set(s.m);if(s.c)o.instanceColor.array.set(s.c);o.count=s.n;o.instanceMatrix.needsUpdate=true;if(s.c)o.instanceColor.needsUpdate=true}};
 {const _b=buildTrack;buildTrack=function(...a){tri9=false;_b(...a);MA.clear()}}
 const trie=(cx,cz,fx,fz,R)=>{if(!MA.size)prend();tri9=true;const h=Math.hypot(fx,fz),dir=h>.45;fx/=h||1;fz/=h||1;for(const [o,s] of MA){const A=o.instanceMatrix.array,C=s.c&&o.instanceColor.array;let k=0;for(let i=0;i<s.n;i++){const x=s.m[i*16+12]-cx,z=s.m[i*16+14]-cz,d=Math.hypot(x,z);if(d>R||d>45&&dir&&x*fx+z*fz<d*.12)continue;for(let j=0;j<16;j++)A[k*16+j]=s.m[i*16+j];if(C)for(let j=0;j<3;j++)C[k*3+j]=s.c[i*3+j];k++}o.count=k;o.instanceMatrix.needsUpdate=true;if(C)o.instanceColor.needsUpdate=true}};
-let n9=0,vr0=false;const FAR=1200,_d=drawExtra;drawExtra=function(dt){_d(dt);const c=cam.position;
+let n9=0,vr0=false;const FAR=1200,_d=drawExtra;drawExtra=function(dt){if(VR.on)cam.position.copy(ckp.position);_d(dt);if(VR.on)cam.position.copy(ckp.position);const c=cam.position;
  if(VR.on){const f=scene.fog;if(f.far>FAR){f.far=FAR;f.near=Math.min(f.near,220)}vr0=true}else if(vr0){vr0=false;rend();applyLight()}
  if(n9++%6===0){for(const q of LOIN){const d=Math.hypot(c.x-q.x,c.z-q.z,c.y*.7),p=d<q.d+(q.pres?12:0);if(p!==q.pres){q.pres=p;for(const o of q.l)if(o.vide)o.m.geometry=p?o.plein:o.vide;else o.m.visible=p}}
-  if(VR.on){let fx=0,fz=0;try{const a=renderer.xr.getCamera(cam).cameras;if(a.length){const m=a[0].matrixWorld.elements;fx=-m[8];fz=-m[10]}}catch(_){}trie(c.x,c.z,fx,fz,scene.fog.far+15)}}};
+  if(VR.on){let fx=0,fz=0;const m=VR.vue;if(m){fx=-m[8];fz=-m[10]}trie(c.x,c.z,fx,fz,scene.fog.far+15)}}};
 // la qualité du casque avait pu être baissée à cause des cockpits empilés : on repart une fois du haut
 {const _e=enterVR;enterVR=async function(){try{if(localStorage.getItem('fpvvq')!=='2'){localStorage.setItem('fpvvq','2');cfg.vq=0}}catch(_){}await _e()}}
 }
@@ -3551,12 +3551,12 @@ let n9=0,vr0=false;const FAR=1200,_d=drawExtra;drawExtra=function(dt){_d(dt);con
 mkEN();thumbs=null;
 
 /* ---------- Filet de sécurité : une erreur ne fige plus jamais l'image, surtout dans le casque ---------- */
-{const VER='29 déc. après-midi',vu={};let der=null;try{der=JSON.parse(localStorage.getItem('fpverr')||'null')}catch(_){}
+{const VER='29 déc. 13 h 55',vu={};let der=null;try{der=JSON.parse(localStorage.getItem('fpverr')||'null')}catch(_){}
 const note=(ou,e)=>{const m=String(e&&e.message||e).slice(0,140),k=ou+m;if(vu[k]){vu[k]++;return}vu[k]=1;const l=(String(e&&e.stack||'').match(/:(\d+):(\d+)/)||[]).slice(1).join(':');der={v:VER,ou,m,l,vr:!!VR.on,veh:cfg.veh+(SUB.k?'/'+SUB.k:'')};try{localStorage.setItem('fpverr',JSON.stringify(der))}catch(_){}affiche();try{console.warn('[jeu] '+ou+' : '+m,e&&e.stack);flash('PETIT BUG NOTÉ ('+ou+')','#ff9d5c');msgT=4}catch(_){}};
 const el=document.createElement('p');el.style.cssText='font-size:12px;opacity:.75;margin:10px 0 0;user-select:text;-webkit-user-select:text';$('set').appendChild(el);const affiche=()=>{el.textContent='Version du '+VER+(der?' · Dernier souci : '+der.ou+(der.vr?' en VR':'')+' ('+der.veh+') : '+der.m+(der.l?' ['+der.l+']':''):' · aucun souci noté')};affiche();window.JEU={note,get der(){return der},VER};
 const g=(n,f)=>function(...a){try{return f.apply(this,a)}catch(e){note(n,e)}};
 step=g('conduite',step);drawExtra=g('décor',drawExtra);cockpit=g('cabine',cockpit);drawPlane=g('avion',drawPlane);vrInput=g('manettes',vrInput);hud=g("affichage",hud);
-const tour=now=>{try{frame(now)}catch(e){note('image',e);try{renderer.render(VR.hg?HS:scene,cam)}catch(_){}}};VR.tour=tour;
+const tour=now=>{try{frame(now)}catch(e){note('image',e);try{renderer.render(VR.hg?HS:scene,cam)}catch(_){}}try{const a=renderer.xr.getCamera(cam).cameras;if(a.length){VR.vue=(VR.vue||[]);const m=a[0].matrixWorld.elements,l=a[0].matrix.elements;for(let i=0;i<16;i++)VR.vue[i]=m[i];VR.vl=[l[8],l[10]]}}catch(_){}};VR.tour=tour;
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();note('carte graphique',new Error('mémoire graphique perdue'));try{const s=renderer.xr.getSession();s&&s.end()}catch(_){}});
 {const _e=enterVR;enterVR=async function(){try{await _e()}catch(e){note('entrée en VR',e);if(!VR.on)try{const s=renderer.xr.getSession();s&&await s.end()}catch(_){}}}}
 {const _r=setRes;setRes=function(){if(!VR.on)_r()}}
