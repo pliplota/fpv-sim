@@ -3780,7 +3780,7 @@ const _c=crash;crash=function(...a){stop();fil=[];ph='';return _c(...a)};
 const _d=drawExtra;drawExtra=function(dt){_d(dt);if(!running||paused||GA.on||rep.on||st.crashed>0||!ac)return;const v=cfg.veh,air=v==='avion'||v==='heli',h=st.p.y-gnd(st.p);
  // fond de radio : loin, et il se tait dès que quelqu'un parle
  if(air&&cfg.radio!==false&&cfg.track!=='jmp'){if((tt-=dt)<0){tt=9+Math.random()*20;if(!HIS.etat().D&&!VOIX.on()&&!sh)tour()}if(gT9&&st9)gT9.gain.value=sh||HIS.etat().D||VOIX.on()?.025:RADIO.on?.05:.1}else if(st9){try{st9.stop()}catch(_){}st9=null}
- const vol=v==='avion'&&!ulm9()&&(track.cie||track.mis&&PL.cur===7)&&(MI.ph===0||MI.n>0);if(!vol){if(sh)stop();fil=[];ph='';return}
+ const vol=v==='avion'&&PL.cur===7&&(track.cie||track.mis)&&(MI.ph===0||MI.n>0);if(!vol){if(sh)stop();fil=[];ph='';return}
  if(!HO.pret())HO.charge();if(!sh){fz+=dt;if(fil.length&&HO.pret()&&!muet()&&cfg.snd&&fz>.45){const f=fil.shift();dis9(f[0],f[1])}}
  const to=PORTS.indexOf(MI.to),d=Math.hypot(st.p.x-MI.to.x,st.p.z-MI.to.z),loin=MI.d>2500,vit=st.v.length();dv-=dt;
  // un vrai vol, du début à la fin, à chaque fois
@@ -3884,7 +3884,7 @@ mkEN();thumbs=null;
 const E9=$('rS9'),maj=()=>{E9.querySelectorAll('[data-v]').forEach(i=>{const v=Math.round(VOL9(i.dataset.v)*100);if(document.activeElement!==i)i.value=v;i.nextElementSibling.textContent=v?v+' %':'Coupé'});E9.querySelectorAll('[data-c]').forEach(s=>s.value=vC9(s.dataset.c))};E9.addEventListener('input',e=>{const k=e.target.dataset.v;if(k){cfg.vol=cfg.vol||{};cfg.vol[k]=+e.target.value;if(ac)PST9(k).gain.value=VOL9(k);maj()}});E9.addEventListener('change',e=>{const t=e.target;if(t.dataset.v)metVol(t.dataset.v,+t.value);if(t.dataset.c)metC(t.dataset.c,+t.value-vC9(t.dataset.c));maj()});const _s=syncUI;syncUI=function(){_s();maj()};maj()}
 
 /* ---------- Filet de sécurité : une erreur ne fige plus jamais l'image, surtout dans le casque ---------- */
-{const VER='30 déc. 9 h 55',vu={};let der=null;try{der=JSON.parse(localStorage.getItem('fpverr')||'null')}catch(_){}
+{const VER='30 déc. 10 h 15',vu={};let der=null;try{der=JSON.parse(localStorage.getItem('fpverr')||'null')}catch(_){}
 const note=(ou,e)=>{const m=String(e&&e.message||e).slice(0,140),k=ou+m;if(vu[k]){vu[k]++;return}vu[k]=1;const l=(String(e&&e.stack||'').match(/:(\d+):(\d+)/)||[]).slice(1).join(':');der={v:VER,ou,m,l,vr:!!VR.on,veh:cfg.veh+(SUB.k?'/'+SUB.k:'')};try{localStorage.setItem('fpverr',JSON.stringify(der))}catch(_){}affiche();try{console.warn('[jeu] '+ou+' : '+m,e&&e.stack);flash('PETIT BUG NOTÉ ('+ou+')','#ff9d5c');msgT=4}catch(_){}};
 const el=document.createElement('p');el.style.cssText='font-size:12px;opacity:.75;margin:10px 0 0;user-select:text;-webkit-user-select:text';$('set').appendChild(el);const affiche=()=>{el.textContent='Version du '+VER+(der?' · Dernier souci : '+der.ou+(der.vr?' en VR':'')+' ('+der.veh+') : '+der.m+(der.l?' ['+der.l+']':''):' · aucun souci noté')};affiche();window.JEU={note,get der(){return der},VER};
 const g=(n,f)=>function(...a){try{return f.apply(this,a)}catch(e){note(n,e)}};
