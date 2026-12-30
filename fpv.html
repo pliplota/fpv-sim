@@ -3704,26 +3704,41 @@ const cache=(id,h)=>{const b=$(id);if(b.hidden!==h)b.hidden=h};const _d=drawExtr
  let k=RADIO.on+etat+RADIO.i+(PR.p.on>0)+(PR.p.nx>0)+PR.hv;if(k!==PR.k){PR.k=k;dRad()}if(pl){k=[RECUL.sol(),RECUL.on,PA.on,PA.suit,PA.cap,PA.alt,...PP.B.map(b=>PP.p[b.id]>0),PP.hv]+'';if(k!==PP.k){PP.k=k;dPA()}}};RADIO.PR=PR;RADIO.PP=PP}
 
 /* ---------- En vol de ligne, l'hôtesse parle ; en l'air, un fond discret de radio d'aéroport ---------- */
-var CABINE={dit:[]};{const IX={"c": {"emb": [36120, 27120, 25560], "sec": [27840, 29400, 26520, 23880], "mon": [25560, 16440, 22680], "cro": [24000, 22320, 28920, 23760, 18600, 22920, 21600, 23520, 18240, 30000], "tur": [25560, 20040], "aut": [22920, 23760], "des": [25920, 21240, 18480], "dou": [23040, 20160, 14880], "dur": [26760, 23040, 18360]}, "t": [12960, 15228, 11340, 9396, 10260, 12096, 8748, 15012, 7452, 7668, 10908, 13392, 10908, 11340, 8748, 6372]};
+var CABINE={dit:[]};{const IX={"c": {"emb": [36120, 27120, 25560, 28560, 27960], "mon": [25560, 16440, 20880, 24000, 29040], "cro": [24000, 22320, 28920, 23760, 18600, 22920, 21600, 23520, 18240, 30000, 27480, 22920, 26760, 28920, 19920, 13560, 21120, 16080], "tur": [25560, 20040], "aut": [22920, 23760], "des": [25920, 21240, 18480, 20400, 23160, 28080], "dou": [23040, 20160, 14880], "dur": [26760, 23040, 18360], "por": [19320, 16080, 14520, 23880], "s1": [29520, 26760, 37200, 32160, 16560, 27840], "s2": [21960, 28680, 22920, 26520, 29280, 29400], "s3": [27360, 30480, 18480, 27000, 23640], "s4": [13320, 27360, 28200, 21480, 18360, 26520], "alt": [22680, 26760, 24000, 27480, 20280, 28200], "cab": [32640, 25680, 24480, 22080], "rou": [23520, 23040, 22320, 22680], "arr": [24360, 15240, 25680], "bye": [19200, 15720, 24240, 18840], "dst": [20760, 17400, 19920, 19560, 24240, 20400, 22800, 26520, 21600, 20640, 27240, 22440, 25560, 18480, 24360, 23280, 26400, 22200, 22920], "ici": [15960, 17760, 23280, 25080, 16920, 16680, 17880, 23520, 16200, 14760, 20280, 24240, 14760, 15840, 20760, 22200, 14520, 16680, 20520], "pdc": [21600, 12480, 18360, 20160], "mil": [21000, 29040, 20280, 17880], "fin": [8160, 24960, 18720, 20160]}, "t": [12960, 15228, 11340, 9396, 10260, 12096, 8748, 15012, 7452, 7668, 10908, 13392, 10908, 11340, 8748, 6372]};
 const lire=(f,l)=>{let B=null,L=null;const D=[];let o=0;for(const n of l){D.push([o,n]);o+=n}return{charge:()=>L||(L=fetch(f).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{B=b}).catch(()=>{setTimeout(()=>{L=null},9000)})),pret:()=>!!B,son:i=>new Promise((a,b)=>{const p=ac.decodeAudioData(B.slice(D[i][0],D[i][0]+D[i][1]),a,b);p&&p.catch&&p.catch(b)})}};
 CABINE.lire=lire;const clef=Object.keys(IX.c),HO=lire('cabine.mp3',clef.flatMap(k=>IX.c[k])),TO=lire('tour.mp3',IX.t),deb={};{let n=0;for(const k of clef){deb[k]=n;n+=IX.c[k].length}}
-let sh=null,st9=null,gT9=null,vu={},file=null,ph='',tc=30,tt=6,dv=99,tm=0,ap=0,sol=true;
+let sh=null,st9=null,gT9=null,vu={},fil=[],ph='',tc=30,tt=6,dv=99,tm=0,ap=0,fz=0,ds=null,ok9={};
 const ding=()=>{const t=ac.currentTime+.02;[[659,0],[523,.42]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.linearRampToValueAtTime(.16,t+d+.015);g.gain.exponentialRampToValueAtTime(.0008,t+d+1.1);o.connect(g);g.connect(ac.destination);o.start(t+d);o.stop(t+d+1.2)})};
-const stop=()=>{if(sh){try{sh.stop()}catch(_){}sh=null}},annonce=(k,p=0)=>{if(!ac||!cfg.snd||!IX.c[k])return;if(!HO.pret()){HO.charge();file=[k,p,8];return}if(sh||HIS.etat().D||VOIX.on()){if(p)file=[k,p,14];return}
- const n=IX.c[k].length,l=vu[k]||(vu[k]=[]);if(!l.length){for(let i=0;i<n;i++)l.push(i);l.sort(()=>Math.random()-.5)}const i=l.pop();CABINE.dit.push(k+i);const s=ac.createBufferSource(),g=ac.createGain();sh=s;g.gain.value=.62;s.connect(g);g.connect(ac.destination);ding();s.onended=()=>{if(sh===s)sh=null};HO.son(deb[k]+i).then(b=>{if(sh!==s)return;s.buffer=b;s.start(ac.currentTime+1.15)}).catch(()=>{if(sh===s)sh=null})};CABINE.annonce=annonce;CABINE.parle=()=>!!sh;
+const stop=()=>{if(sh){try{sh.stop()}catch(_){}sh=null}},muet=()=>HIS.etat().D||VOIX.on();
+const dis9=(k,q)=>{const n=IX.c[k].length,l=vu[k]||(vu[k]=[]);let i=q;if(i==null){if(!l.length){for(let j=0;j<n;j++)l.push(j);l.sort(()=>Math.random()-.5)}i=l.pop()}CABINE.dit.push(k+i);const s=ac.createBufferSource(),g=ac.createGain(),v=k==='pdc'||k==='mil'||k==='fin'||k==='alt'&&i>0||k==='des'&&i>2?'c':'h',suite=fz<2.5&&ds===v;ds=v;fz=0;sh=s;g.gain.value=.62;s.connect(g);g.connect(ac.destination);if(!suite)ding();s.onended=()=>{if(sh===s)sh=null};HO.son(deb[k]+i).then(b=>{if(sh!==s)return;s.buffer=b;s.start(ac.currentTime+(suite?.15:1.15))}).catch(()=>{if(sh===s)sh=null})};
+// les annonces s'enchaînent, rien n'est perdu ; annonce() seule ne parle que si tout est calme
+const dire=(...l)=>{for(const k of l){const [a,i]=Array.isArray(k)?k:[k];if(IX.c[a][i==null?0:i])fil.push([a,i])}},annonce=k=>{if(!sh&&!fil.length)dire(k)};CABINE.annonce=annonce;CABINE.parle=()=>!!sh;CABINE.fil=()=>fil.map(f=>f[0]).join();
 const tour=()=>{if(st9||!ac||!cfg.snd)return;if(!TO.pret()){TO.charge();tt=2;return}const l=vu._||(vu._=[]);if(!l.length){for(let i=0;i<IX.t.length;i++)l.push(i);l.sort(()=>Math.random()-.5)}const i=l.pop(),s=ac.createBufferSource(),g=ac.createGain();st9=s;gT9=g;g.gain.value=.1;s.connect(g);g.connect(ac.destination);CABINE.nt=(CABINE.nt||0)+1;s.onended=()=>{if(st9===s)st9=null};TO.son(i).then(b=>{s.buffer=b;s.start()}).catch(()=>{if(st9===s)st9=null})};
-const _c=crash;crash=function(...a){stop();file=null;ph='';return _c(...a)};
+const _c=crash;crash=function(...a){stop();fil=[];ph='';return _c(...a)};
 const _d=drawExtra;drawExtra=function(dt){_d(dt);if(!running||paused||GA.on||rep.on||st.crashed>0||!ac)return;const v=cfg.veh,air=v==='avion'||v==='heli',h=st.p.y-gnd(st.p);
  // fond de radio : loin, et il se tait dès que quelqu'un parle
  if(air&&cfg.radio!==false&&cfg.track!=='jmp'){if((tt-=dt)<0){tt=9+Math.random()*20;if(!HIS.etat().D&&!VOIX.on()&&!sh)tour()}if(gT9&&st9)gT9.gain.value=sh||HIS.etat().D||VOIX.on()?.025:RADIO.on?.05:.1}else if(st9){try{st9.stop()}catch(_){}st9=null}
- if(!track.cie||v!=='avion'||ulm9()||MI.ph!==0&&!MI.n){if(sh)stop();file=null;ph='';return}
- if(file){const f=file;f[2]-=dt;if(f[2]<0)file=null;else if(!sh&&HO.pret()&&!HIS.etat().D&&!VOIX.on()){file=null;annonce(f[0],1)}}
- const va=k=>{ph=k;tc=24+Math.random()*18},d=Math.hypot(st.p.x-MI.to.x,st.p.z-MI.to.z);dv-=dt;
- if(MI.ph===0){if(ph!=='emb'){va('emb');annonce('emb',1)}}
- else if(MI.ph===2){if(ph!=='fin'){va('fin');file=null;annonce(MI.td>-1.6?'dou':'dur',1)}}
- else if(h<4){if(ph==='emb'&&!sh&&!file&&(tm+=dt)>2.5){tm=0;va('sec');annonce('sec',1)}}
- else if(h>45&&(ph==='sec'||ph==='emb'||ph==='')){va('mon');annonce('mon',1)}
- else if(ph==='mon'||ph==='cro'){if(d<Math.min(900,MI.d*.4)&&MI.d>300){va('des');annonce('des',1)}else if(PA.on&&!ap&&dv<0){dv=30;annonce('aut')}else if((Math.abs(st.w.z)>1.3||Math.abs(st.w.x)>1.1)&&dv<0&&!sh){dv=45;annonce('tur')}else if((tc-=dt)<0){tc=38+Math.random()*32;ph='cro';annonce('cro')}}
+ const vol=v==='avion'&&!ulm9()&&(track.cie||track.mis&&PL.cur===7)&&(MI.ph===0||MI.n>0);if(!vol){if(sh)stop();fil=[];ph='';return}
+ if(!HO.pret())HO.charge();if(!sh){fz+=dt;if(fil.length&&HO.pret()&&!muet()&&cfg.snd&&fz>.45){const f=fil.shift();dis9(f[0],f[1])}}
+ const to=PORTS.indexOf(MI.to),d=Math.hypot(st.p.x-MI.to.x,st.p.z-MI.to.z),loin=MI.d>2500,vit=st.v.length();dv-=dt;
+ // un vrai vol, du début à la fin, à chaque fois
+ if(MI.ph===0){if(ph!=='emb'){ph='emb';ok9={};fil=[];dire('emb',['dst',to],'s1','s2','s3','s4')}}
+ else if(MI.ph===2){if(ph!=='fin'){if(ph!=='pos')dire(MI.td>-1.6?'dou':'dur',['ici',to]);else{fil=fil.filter(f=>f[0]!=='rou');if(tm>0)dire(MI.td>-1.6?'dou':'dur',['ici',to])}ph='fin';dire('arr','bye')}}
+ else if(ph==='emb'||ph===''||ph==='sol'){
+  if(ph!=='sol'){if(!ph)ok9={};ph='sol';tm=0;fil.unshift(['por'])}
+  if(!ok9.pdc&&h<4&&(vit>7||!fil.length&&!sh&&(tm+=dt)>1.5)){ok9.pdc=1;fil.unshift(['pdc'])}
+  if(h>45){ph='mon';tm=0;tc=0;fil=fil.filter(f=>f[0][0]==='s');fil.unshift(['mon'])}}
+ else if(ph==='pos'){if(h>30){ph='des';tm=0}else if(tm>0&&(tm-=dt)<=0)dire(MI.td>-1.6?'dou':'dur',['ici',to],'rou')}
+ else{const bas=h<1&&vit>2&&d<(MI.to.l||150);
+  if(bas){ph='pos';tm=3.6;fil=[]}
+  else if(ph==='mon'||ph==='cro'){tc+=dt;tm=Math.abs(st.v.y)<1.6||PA.on?tm+dt:0;
+   if(MI.d>300&&d<Math.min(1700,MI.d*.4)){ph='des';fil=[];dire('des','cab')}
+   else if(ph==='mon'){if(tc>9&&!fil.length&&!sh&&h>50&&(tm>4||tc>45)){ph='cro';tc=0;ok9.p=16+Math.random()*8;dire('alt')}}
+   else if(loin&&!ok9.mil&&d<MI.d*.5){ok9.mil=1;tc=0;dire('mil')}
+   else if(PA.on&&!ap&&dv<0){dv=30;annonce('aut')}
+   else if((Math.abs(st.w.z)>1.3||Math.abs(st.w.x)>1.1)&&dv<0&&!sh){dv=45;annonce('tur')}
+   else if(tc>ok9.p&&!sh&&!fil.length){tc=0;ok9.p=26+Math.random()*24;dire('cro')}}
+  else if(ph==='des'&&!ok9.fin&&(d<520||h<60)&&MI.d>300){ok9.fin=1;fil=[];dire('fin')}}
  ap=PA.on};const ulm9=()=>PL.cur===5;
 // ----- marche arrière au sol : joystick gauche vers le bas, ou le bouton -----
 let rv=0,bip=0;const REC=window.RECUL={on:0},auSol=()=>avion()&&running&&st.crashed<=0&&st.p.y-gnd(st.p)<.5,ff=new V();REC.sol=auSol;REC.bouton=()=>{if(!auSol())return;REC.on=REC.on?0:1;if(REC.on){flash('MARCHE ARRIÈRE','#ffd84a');msgT=1.6}};
@@ -3805,7 +3820,7 @@ let n9=0,vr0=false;const FAR=1200,_d=drawExtra;drawExtra=function(dt){if(VR.on)c
 mkEN();thumbs=null;
 
 /* ---------- Filet de sécurité : une erreur ne fige plus jamais l'image, surtout dans le casque ---------- */
-{const VER='30 déc. 0 h 30',vu={};let der=null;try{der=JSON.parse(localStorage.getItem('fpverr')||'null')}catch(_){}
+{const VER='30 déc. 1 h 30',vu={};let der=null;try{der=JSON.parse(localStorage.getItem('fpverr')||'null')}catch(_){}
 const note=(ou,e)=>{const m=String(e&&e.message||e).slice(0,140),k=ou+m;if(vu[k]){vu[k]++;return}vu[k]=1;const l=(String(e&&e.stack||'').match(/:(\d+):(\d+)/)||[]).slice(1).join(':');der={v:VER,ou,m,l,vr:!!VR.on,veh:cfg.veh+(SUB.k?'/'+SUB.k:'')};try{localStorage.setItem('fpverr',JSON.stringify(der))}catch(_){}affiche();try{console.warn('[jeu] '+ou+' : '+m,e&&e.stack);flash('PETIT BUG NOTÉ ('+ou+')','#ff9d5c');msgT=4}catch(_){}};
 const el=document.createElement('p');el.style.cssText='font-size:12px;opacity:.75;margin:10px 0 0;user-select:text;-webkit-user-select:text';$('set').appendChild(el);const affiche=()=>{el.textContent='Version du '+VER+(der?' · Dernier souci : '+der.ou+(der.vr?' en VR':'')+' ('+der.veh+') : '+der.m+(der.l?' ['+der.l+']':''):' · aucun souci noté')};affiche();window.JEU={note,get der(){return der},VER};
 const g=(n,f)=>function(...a){try{return f.apply(this,a)}catch(e){note(n,e)}};
