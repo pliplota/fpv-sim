@@ -2202,7 +2202,7 @@ function handsUpd(dt){ const key=auto()?(TRC.on?'t':'c'+SUB.k):PL.cur;if(grN!==k
 VR.head=head;const GP=[0,1].map(i=>{const g=renderer.xr.getControllerGrip(i);g.addEventListener('connected',e=>g.src=e.data);return g});
 const buzz=(q,a,ms)=>{if(vC9('vib'))try{q.gamepad.hapticActuators[0].pulse(a,ms)}catch(_){}};VR.man=VR.mg=false;
 const wA=h=>{const o=h.hold.o.parent;o.updateWorldMatrix(true,false);vB.copy(h.c).applyMatrix4(ckp.matrixWorld).applyMatrix4(tMx.copy(o.matrixWorld).invert());return Math.atan2(vB.y,vB.x)};
-const setN=(h)=>{h.z0=h.c.z;h.y0=h.c.y;h.x0=h.c.x;h.v0=stick.thr;h.r0=stick.roll;h.p0=cfg.mode==='facile'?stick.climb-stick.pitch:-stick.pitch;h.n0=0;if(h.hold.t==='wheel'){h.a0=wA(h)}else if(h.hold.t==='yoke'&&CB.yk){h.a0=Math.atan2(h.c.y+.455,h.c.x)}};
+const S8=()=>PL.cur===8&&!ulm&&!auto(),C8=(v,c=.3)=>{const a=Math.max(0,Math.min(1,(Math.abs(v)-.05)/.95));return Math.sign(v)*a*(c+(1-c)*a*a)},F8=[0,0];const setN=(h)=>{h.i0=h.rw||0;h.j0=h.pw||0;h.z0=h.c.z;h.y0=h.c.y;h.x0=h.c.x;h.v0=stick.thr;h.r0=stick.roll;h.p0=cfg.mode==='facile'?stick.climb-stick.pitch:-stick.pitch;h.n0=0;if(h.hold.t==='wheel'){h.a0=wA(h)}else if(h.hold.t==='yoke'&&CB.yk){h.a0=Math.atan2(h.c.y+.455,h.c.x)}};
 vrInput=function(dt){const s=renderer.xr.getSession();if(!s)return;const B={},ax={l:[0,0],r:[0,0]},src={};let n=0;const Ry=new Q().setFromAxisAngle(UPV,-head.y);HN.forEach(h=>h.ok=false);
  for(const q of s.inputSources){const k=n++,g=q.gamepad,w=q.handedness==='left'?'l':q.handedness==='right'?'r':'';if(!g||!w)continue;const o=g.axes.length>3?2:0;ax[w]=[vdz(g.axes[o]||0),vdz(g.axes[o+1]||0)];g.buttons.forEach((b,i)=>B[w+i]=b.pressed);const G1=GP.find(p=>p.src===q)||GP[k],h=HN[w==='l'?0:1];h.q=q;if(G1&&G1.visible){G1.matrix.decompose(vA,cq,tS);h.c.copy(vA).sub(head.p).applyQuaternion(Ry);h.cq.copy(Ry).multiply(cq).multiply(tQ1);h.ok=true}}
  const e=k=>B[k]&&!VR.b[k];
@@ -2212,17 +2212,19 @@ vrInput=function(dt){const s=renderer.xr.getSession();if(!s)return;const B={},ax
    if(h.hold){if(!pr){h.near=h.hold;h.hold=null;HN.forEach(o=>o.hold&&setN(o))}return}
    let b=null,d=9;for(const g of GR){if(HN.some(o=>o!==h&&o.hold===g))continue;const l=gpos(g,vB).distanceTo(h.c);if(l<g.r*(h.near===g?1.15:1)&&l/g.r<d){d=l/g.r;b=g}}
    if(b&&b!==h.near)buzz(h.q,.35,28);h.near=b;
-   if(b&&pr&&h.pr<.45){h.hold=b;h.near=null;HN.forEach(o=>o.hold&&setN(o));buzz(h.q,.7,45);if(b.t==='thr'){VR.man=true}if(st.hold&&st.holdT>.4)st.hold=false}});
+   if(b&&pr&&h.pr<.45){h.hold=b;h.rw=h.pw=0;h.near=null;HN.forEach(o=>o.hold&&setN(o));buzz(h.q,.7,45);if(b.t==='thr'){VR.man=true}if(st.hold&&st.holdT>.4)st.hold=false}});
   let roll=ax.r[0],pull=null,nn=0,rr=0,pp=0;
   for(const h of HN){const g=h.hold;if(!g)continue;
    if(g.t==='wheel'){nn++;let a=wA(h)-h.a0;a=Math.atan2(Math.sin(a),Math.cos(a));rr+=h.r0-a/1.5}
+   else if(g.t==='yoke'&&S8()){nn++;h.rw=Math.max(-1,Math.min(1,h.i0+(h.c.x-h.x0)/.24));h.pw=Math.max(-1,Math.min(1,h.j0+(h.c.z-h.z0)/.18));rr+=C8(h.rw,.2);pp+=C8(h.pw)}
    else if(g.t==='yoke'||g.t==='bar'){nn++;if(g.t==='yoke'&&CB.yk){let a=Math.atan2(h.c.y+.455,h.c.x)-h.a0;a=Math.atan2(Math.sin(a),Math.cos(a));rr+=h.r0-a/.8}else rr+=h.r0+(h.c.x-h.x0)/(ulm?.2:.12);pp+=h.p0+(h.c.z-h.z0)/(CB&&CB.yk&&!ulm?.09:.11)}
    else if(g.t==='thr'){const o=stick.thr,v=stick.thr=Math.max(0,Math.min(1,h.v0-(h.c.z-h.z0)/.135)),k=Math.round(v*25);if(k!==h.nk&&h.nk!==undefined&&v!==o)buzz(h.q,k===0||k===25?.9:.18+.42*v,k===0||k===25?50:20);h.nk=k}
    else{const y=h.c.y-h.y0;if(Math.abs(y-h.n0)>.03){const up=y>h.n0;h.n0=y;let ch=false;if(g.t==='fl'){const f=Math.max(0,Math.min(2,ctl.fl+(up?-1:1)));ch=f!==ctl.fl;ctl.fl=f}else if(!AP().fix){const v=up?0:1;if(v!==ctl.gear){if(!v&&st.p.y<=gnd(st.p)+.26&&!onSea(st.p))flash('PAS AU SOL','#ffd84a');else{ctl.gear=v;ch=true}}}if(ch){VR.mg=true;buzz(h.q,.8,60)}}}}
   const fa=cfg.mode==='facile',th=HN.some(h=>h.hold&&h.hold.t==='thr');VR.ly=ax.l[1];stick.yaw=ax.l[0];
   if(auto()){stick.pitch=0;stick.yaw=0;stick.roll=nn?Math.max(-1,Math.min(1,rr/nn)):ax.r[0]||ax.l[0];stick.climb=Math.abs(ax.r[1])>Math.abs(ax.l[1])?-ax.r[1]:-ax.l[1];ctl.br=!!B.l4;if(e('r4'))TRC.on?outil():klaxon();if(e('r5'))SUB.go();VR.b=B;return}
   if(nn){stick.roll=Math.max(-1,Math.min(1,rr/nn));pull=Math.max(-1,Math.min(1,pp/nn));if(fa){stick.climb=pull;stick.pitch=0}else{stick.climb=0;stick.pitch=-pull}}
-  else{stick.roll=roll;stick.pitch=-ax.r[1];stick.climb=fa?-ax.l[1]:0}
+  else{stick.roll=roll;stick.pitch=-ax.r[1];stick.climb=fa?-ax.l[1]:0;if(S8()){stick.roll=C8(roll,.2);stick.pitch=-C8(ax.r[1])}}
+  if(S8()){stick.yaw=C8(stick.yaw);const k=1-Math.exp(-9*dt),c=nn&&fa?'climb':'pitch';F8[0]+=(stick.roll-F8[0])*k;F8[1]+=(stick[c]-F8[1])*k;stick.roll=Math.abs(F8[0])<.004?0:F8[0];stick[c]=Math.abs(F8[1])<.004?0:F8[1]}
   if(!th&&!nn&&fa&&ax.l[1])VR.man=false;if(!fa&&!th)stick.thr=Math.max(0,Math.min(1,stick.thr-ax.l[1]*dt*.9));
   ctl.br=!!B.l4;if(e('r4')&&avion()){if(canDrop())dropIt();else $('aFl').click()}if(e('r5')&&avion())$('aGe').click();if(st.hold&&st.holdT>.4&&(ax.l[0]||ax.l[1]||ax.r[0]||ax.r[1]))st.hold=false}VR.b=B};
 const tQ1=new Q().setFromAxisAngle(AX,-Math.PI/2);
@@ -4170,7 +4172,7 @@ mkEN();thumbs=null;
 const E9=$('rS9'),maj=()=>{E9.querySelectorAll('[data-v]').forEach(i=>{const v=Math.round(VOL9(i.dataset.v)*100);if(document.activeElement!==i)i.value=v;i.nextElementSibling.textContent=v?v+' %':'Coupé'});E9.querySelectorAll('[data-c]').forEach(s=>s.value=vC9(s.dataset.c))};E9.addEventListener('input',e=>{const k=e.target.dataset.v;if(k){cfg.vol=cfg.vol||{};cfg.vol[k]=+e.target.value;if(ac)PST9(k).gain.value=VOL9(k);maj()}});E9.addEventListener('change',e=>{const t=e.target;if(t.dataset.v)metVol(t.dataset.v,+t.value);if(t.dataset.c)metC(t.dataset.c,+t.value-vC9(t.dataset.c));maj()});const _s=syncUI;syncUI=function(){_s();maj()};maj()}
 
 /* ---------- Filet de sécurité : une erreur ne fige plus jamais l'image, surtout dans le casque ---------- */
-{const VER='31 déc. 19 h 00',vu={};let der=null;try{der=JSON.parse(localStorage.getItem('fpverr')||'null')}catch(_){}
+{const VER='1er janv. 11 h 00',vu={};let der=null;try{der=JSON.parse(localStorage.getItem('fpverr')||'null')}catch(_){}
 const note=(ou,e)=>{const m=String(e&&e.message||e).slice(0,140),k=ou+m;if(vu[k]){vu[k]++;return}vu[k]=1;const l=(String(e&&e.stack||'').match(/:(\d+):(\d+)/)||[]).slice(1).join(':');der={v:VER,ou,m,l,vr:!!VR.on,veh:cfg.veh+(SUB.k?'/'+SUB.k:'')};try{localStorage.setItem('fpverr',JSON.stringify(der))}catch(_){}affiche();try{console.warn('[jeu] '+ou+' : '+m,e&&e.stack);flash('PETIT BUG NOTÉ ('+ou+')','#ff9d5c');msgT=4}catch(_){}};
 const el=document.createElement('p');el.style.cssText='font-size:12px;opacity:.75;margin:10px 0 0;user-select:text;-webkit-user-select:text';$('set').appendChild(el);const affiche=()=>{el.textContent='Version du '+VER+(der?' · Dernier souci : '+der.ou+(der.vr?' en VR':'')+' ('+der.veh+') : '+der.m+(der.l?' ['+der.l+']':''):' · aucun souci noté')+dirF()};let SF9=0;setTimeout(()=>affiche(),0);$('bMenu').addEventListener('click',()=>affiche());window.JEU={note,get der(){return der},VER};
 const g=(n,f)=>function(...a){try{return f.apply(this,a)}catch(e){note(n,e)}};
